@@ -1,0 +1,47 @@
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from xgboost import XGBRegressor
+from sklearn.metrics import mean_absolute_error
+import matplotlib.pyplot as plt
+
+# Load dataset (replace with real sources or APIs)
+data = pd.read_csv('ev_charging_dataset.csv')
+
+# Feature engineering
+data['timestamp'] = pd.to_datetime(data['timestamp'])
+data['hour'] = data['timestamp'].dt.hour
+data['day_of_week'] = data['timestamp'].dt.dayofweek
+
+# Sample features
+features = [
+    'hour', 'day_of_week', 'traffic_index', 'temperature',
+    'humidity', 'rain', 'grid_capacity', 'special_event', 'location_id'
+]
+target = 'charging_demand_kwh'
+
+X = data[features]
+y = data[target]
+
+# Train/test split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# XGBoost model
+model = XGBRegressor(n_estimators=100, learning_rate=0.1, max_depth=5)
+model.fit(X_train, y_train)
+
+# Predict
+y_pred = model.predict(X_test)
+mae = mean_absolute_error(y_test, y_pred)
+print(f'Mean Absolute Error: {mae:.2f} kWh')
+
+# Plot actual vs predicted
+plt.figure(figsize=(10,5))
+plt.plot(y_test.values[:100], label='Actual')
+plt.plot(y_pred[:100], label='Predicted')
+plt.legend()
+plt.title("EV Charging Demand Prediction")
+plt.xlabel("Sample")
+plt.ylabel("kWh")
+plt.show()
+
